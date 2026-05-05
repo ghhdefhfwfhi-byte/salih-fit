@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صالح — برنامج التضخيم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --bg2: #161616;
+    --bg3: #1e1e1e;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f0;
+    --text2: #888;
+    --text3: #555;
+    --accent: #3b82f6;
+    --accent2: #1d4ed8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    direction: rtl;
+  }
+  .app { max-width: 480px; margin: 0 auto; padding: 0 0 80px; }
+
+  /* HEADER */
+  .header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 12px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .logo { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+  .weight-badge {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text2);
+  }
+  .weight-badge b { color: var(--text); }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 3px;
+  }
+  .nav-tab {
+    flex: 1; text-align: center; padding: 7px; border-radius: 6px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    color: var(--text2); transition: all .2s; border: none; background: transparent;
+    font-family: 'Tajawal', sans-serif;
+  }
+  .nav-tab.active { background: var(--accent); color: #fff; }
+
+  /* MACRO STRIP */
+  .macro-strip {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 8px;
+    padding: 16px 20px 0;
+  }
+  .mc {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 10px; text-align: center;
+  }
+  .mc-label { font-size: 11px; color: var(--text3); margin-bottom: 2px; }
+  .mc-val { font-size: 19px; font-weight: 700; }
+  .mc-unit { font-size: 10px; color: var(--text3); }
+  .mc.cal .mc-val { color: var(--accent); }
+  .mc.pro .mc-val { color: #60a5fa; }
+  .mc.carb .mc-val { color: var(--amber); }
+  .mc.fat .mc-val { color: var(--green); }
+
+  /* SECTION */
+  .section { padding: 16px 20px 0; }
+  .section-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--text3); margin-bottom: 10px;
+  }
+
+  /* DAY PILLS */
+  .day-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  .day-pills::-webkit-scrollbar { display: none; }
+  .day-pill {
+    padding: 6px 14px; border-radius: 20px; white-space: nowrap;
+    font-size: 13px; cursor: pointer; border: 1px solid var(--border2);
+    background: transparent; color: var(--text2); transition: all .15s;
+    font-family: 'Tajawal', sans-serif;
+  }
+  .day-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .day-pill.rest { color: var(--text3); }
+
+  /* EXERCISE CARD */
+  .ex-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 8px; overflow: hidden;
+  }
+  .ex-header {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+    cursor: pointer;
+  }
+  .ex-header:active { background: var(--bg3); }
+  .ex-icon {
+    width: 38px; height: 38px; border-radius: var(--radius-sm);
+    background: var(--bg3); display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-name { font-size: 14px; font-weight: 500; }
+  .ex-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .ex-right { display: flex; align-items: center; gap: 8px; }
+  .vid-btn {
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(239,68,68,0.12); color: #fc8181;
+    border: 1px solid rgba(239,68,68,0.2); border-radius: 6px;
+    padding: 4px 10px; font-size: 12px; text-decoration: none;
+    white-space: nowrap; font-family: 'Tajawal', sans-serif;
+  }
+  .vid-btn:active { background: rgba(239,68,68,0.25); }
+  .arr { font-size: 10px; color: var(--text3); transition: transform .2s; }
+  .arr.open { transform: rotate(180deg); }
+
+  .ex-body { display: none; border-top: 1px solid var(--border); }
+  .ex-body.open { display: block; }
+
+  /* VIDEO EMBED */
+  .vid-embed {
+    position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;
+    background: #000;
+  }
+  .vid-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+  .vid-placeholder {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #111; cursor: pointer; gap: 8px;
+  }
+  .vid-play-btn {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(239,68,68,0.9); display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .vid-placeholder-text { font-size: 13px; color: var(--text2); }
+
+  .sets-grid {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 6px;
+    padding: 12px 14px;
+  }
+  .set-box {
+    background: var(--bg3); border-radius: var(--radius-sm);
+    padding: 8px; text-align: center;
+  }
+  .set-num { font-size: 10px; color: var(--text3); }
+  .set-reps { font-size: 14px; font-weight: 600; color: var(--text); }
+  .set-rest { font-size: 10px; color: var(--text3); }
+
+  .tip-box {
+    margin: 0 14px 14px;
+    background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2);
+    border-radius: var(--radius-sm); padding: 8px 12px;
+    font-size: 12px; color: #fcd34d;
+  }
+
+  /* REST DAY CARD */
+  .rest-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px; text-align: center; margin-bottom: 8px;
+  }
+  .rest-card .rest-emoji { font-size: 36px; margin-bottom: 10px; }
+  .rest-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .rest-card p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  /* MEAL CARD */
+  .meal-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 8px; overflow: hidden;
+  }
+  .meal-header {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+    cursor: pointer;
+  }
+  .meal-header:active { background: var(--bg3); }
+  .meal-time { font-size: 11px; color: var(--text3); min-width: 50px; }
+  .meal-icon {
+    width: 36px; height: 36px; border-radius: var(--radius-sm);
+    background: var(--bg3); display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .meal-name { flex: 1; font-size: 14px; font-weight: 500; }
+  .meal-cals { font-size: 12px; color: var(--text2); white-space: nowrap; }
+
+  .meal-body { display: none; border-top: 1px solid var(--border); padding: 0 14px 14px; }
+  .meal-body.open { display: block; }
+
+  .food-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+  }
+  .food-row:last-of-type { border-bottom: none; }
+  .food-name { font-size: 13px; }
+  .food-q { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .food-right { text-align: left; }
+  .food-cal { font-size: 12px; font-weight: 500; color: var(--text); }
+  .food-macro { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+  .macro-pills { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
+  .mpill {
+    font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 500;
+  }
+  .mp-p { background: rgba(96,165,250,0.12); color: #93c5fd; border: 1px solid rgba(96,165,250,0.2); }
+  .mp-c { background: rgba(245,158,11,0.12); color: #fcd34d; border: 1px solid rgba(245,158,11,0.2); }
+  .mp-f { background: rgba(34,197,94,0.12); color: #86efac; border: 1px solid rgba(34,197,94,0.2); }
+  .mp-cal { background: rgba(59,130,246,0.12); color: #93c5fd; border: 1px solid rgba(59,130,246,0.2); }
+
+  .meal-tip {
+    background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2);
+    border-radius: var(--radius-sm); padding: 8px 10px;
+    font-size: 12px; color: #86efac; margin-top: 10px;
+  }
+
+  /* PLAN TOGGLE */
+  .plan-toggle {
+    display: flex; background: var(--bg3); border-radius: var(--radius-sm);
+    padding: 3px; gap: 3px; margin-bottom: 12px;
+  }
+  .pt-btn {
+    flex: 1; text-align: center; padding: 7px; border-radius: 6px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    color: var(--text2); border: none; background: transparent;
+    font-family: 'Tajawal', sans-serif; transition: all .2s;
+  }
+  .pt-btn.active { background: var(--green); color: #fff; }
+
+  /* PROGRESS */
+  .progress-section {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+  }
+  .ps-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+  .ps-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .ps-muscle { font-size: 12px; color: var(--text2); width: 60px; flex-shrink: 0; }
+  .ps-track { flex: 1; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .ps-fill { height: 100%; border-radius: 3px; }
+  .ps-pct { font-size: 12px; color: var(--text2); width: 30px; text-align: left; }
+
+  /* WEEK DOTS */
+  .week-row { display: flex; gap: 4px; margin-top: 12px; }
+  .wd {
+    flex: 1; aspect-ratio: 1; border-radius: 6px;
+    background: var(--bg3); display: flex; align-items: center; justify-content: center;
+    font-size: 9px; color: var(--text3); cursor: pointer; border: 1px solid transparent;
+  }
+  .wd.done { background: var(--accent); color: #fff; }
+  .wd.today { border-color: var(--accent); }
+
+  /* LOG BTN */
+  .log-btn {
+    display: block; width: calc(100% - 40px); margin: 16px 20px 0;
+    padding: 14px; border-radius: var(--radius); border: none;
+    background: var(--accent); color: #fff; font-size: 15px; font-weight: 700;
+    font-family: 'Tajawal', sans-serif; cursor: pointer; transition: opacity .15s;
+    text-align: center;
+  }
+  .log-btn:active { opacity: 0.85; }
+  .log-btn.done { background: var(--green); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    background: var(--bg2); border-top: 1px solid var(--border);
+    display: flex; z-index: 200;
+  }
+  .bn-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    padding: 10px 0 14px; cursor: pointer; gap: 3px;
+  }
+  .bn-icon { font-size: 20px; }
+  .bn-label { font-size: 10px; color: var(--text3); font-family: 'Tajawal', sans-serif; }
+  .bn-item.active .bn-label { color: var(--accent); }
+  .bn-item.active .bn-icon { filter: drop-shadow(0 0 4px rgba(59,130,246,0.6)); }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* STATS PAGE */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-big {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; text-align: center;
+  }
+  .stat-big-val { font-size: 32px; font-weight: 800; color: var(--accent); }
+  .stat-big-label { font-size: 12px; color: var(--text2); margin-top: 4px; }
+  .chart-bar-container { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
+  .chart-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; color: var(--text); }
+  .bar-chart { display: flex; gap: 6px; align-items: flex-end; height: 80px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar { width: 100%; border-radius: 4px 4px 0 0; background: var(--accent); min-height: 4px; transition: height .3s; }
+  .bar-label { font-size: 9px; color: var(--text3); }
+
+  .input-row { margin-bottom: 12px; }
+  .input-label { font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+  .weight-input {
+    display: flex; gap: 8px;
+  }
+  .weight-input input {
+    flex: 1; background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 10px 14px; color: var(--text);
+    font-size: 15px; font-family: 'Tajawal', sans-serif; outline: none;
+  }
+  .weight-input button {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: var(--radius-sm); padding: 10px 18px;
+    font-size: 14px; font-family: 'Tajawal', sans-serif;
+    font-weight: 600; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">صالح<span>.</span>FIT</div>
+      <div class="weight-badge" onclick="showWeightInput()">الوزن: <b id="hdrWeight">60</b> كغ ✏️</div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('gym',this)">🏋️ التمارين</button>
+      <button class="nav-tab" onclick="showPage('nutrition',this)">🍗 التغذية</button>
+      <button class="nav-tab" onclick="showPage('stats',this)">📊 التقدم</button>
+    </div>
+  </div>
+
+  <!-- GYM PAGE -->
+  <div class="page active" id="page-gym">
+    <div class="macro-strip">
+      <div class="mc cal"><div class="mc-label">هدف</div><div class="mc-val">3150</div><div class="mc-unit">kcal</div></div>
+      <div class="mc pro"><div class="mc-label">بروتين</div><div class="mc-val">158g</div><div class="mc-unit">يومياً</div></div>
+      <div class="mc" style="grid-column:span 2">
+        <div class="mc-label">الأسبوع 1 من 12 — Hypertrophy</div>
+        <div style="height:6px;background:var(--bg3);border-radius:3px;margin-top:6px;overflow:hidden">
+          <div style="height:100%;width:8%;background:var(--accent);border-radius:3px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">اختر اليوم</div>
+      <div class="day-pills" id="dayPills"></div>
+    </div>
+
+    <div class="section" id="gymContent"></div>
+
+    <button class="log-btn" id="logBtn" onclick="logWorkout()">✓ سجّل تمرين اليوم</button>
+  </div>
+
+  <!-- NUTRITION PAGE -->
+  <div class="page" id="page-nutrition">
+    <div class="macro-strip">
+      <div class="mc cal"><div class="mc-label">سعرات</div><div class="mc-val" id="nCal">3150</div><div class="mc-unit">kcal</div></div>
+      <div class="mc pro"><div class="mc-label">بروتين</div><div class="mc-val" id="nPro">158</div><div class="mc-unit">g</div></div>
+      <div class="mc carb"><div class="mc-label">كربو</div><div class="mc-val" id="nCarb">385</div><div class="mc-unit">g</div></div>
+      <div class="mc fat"><div class="mc-label">دهون</div><div class="mc-val" id="nFat">88</div><div class="mc-unit">g</div></div>
+    </div>
+    <div class="section">
+      <div class="plan-toggle">
+        <button class="pt-btn active" onclick="selectNutPlan(0,this)">🏋️ يوم تمرين</button>
+        <button class="pt-btn" onclick="selectNutPlan(1,this)">😴 يوم راحة</button>
+      </div>
+      <div id="mealsContainer"></div>
+    </div>
+  </div>
+
+  <!-- STATS PAGE -->
+  <div class="page" id="page-stats">
+    <div class="section">
+      <div class="stats-grid">
+        <div class="stat-big"><div class="stat-big-val" id="stWeight">60</div><div class="stat-big-label">كغ — الوزن الحالي</div></div>
+        <div class="stat-big"><div class="stat-big-val" style="color:var(--green)">75</div><div class="stat-big-label">كغ — الهدف</div></div>
+        <div class="stat-big"><div class="stat-big-val" style="color:var(--amber)" id="stDays">0</div><div class="stat-big-label">أيام مسجّلة</div></div>
+        <div class="stat-big"><div class="stat-big-val" style="color:var(--red)">180</div><div class="stat-big-label">سم — الطول</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="chart-bar-container">
+        <div class="chart-title">تقدم المجموعات العضلية</div>
+        <div class="bar-chart" id="muscleChart"></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="input-row">
+        <div class="input-label">تحديث الوزن</div>
+        <div class="weight-input">
+          <input type="number" id="wInput" placeholder="أدخل وزنك..." value="60">
+          <button onclick="saveWeight()">حفظ</button>
+        </div>
+      </div>
+      <div class="progress-section">
+        <div class="ps-title">أيام الأسبوع</div>
+        <div class="week-row" id="weekRow"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const days = [
+  { name:"صدر + كتف أمامي", short:"صدر١", rest:false, color:"#3b82f6",
+    exercises:[
+      { name:"بنش بريس مستوي", icon:"🏋️", sets:4, reps:"8-10", rest:"90 ث", tip:"انزل ببطء 3 ثوانٍ — التحكم للتضخيم", vid:"https://www.youtube.com/embed/rT7DgCr-3pg" },
+      { name:"انكلاين دمبل بريس", icon:"📐", sets:4, reps:"10-12", rest:"75 ث", tip:"زاوية 30-45 درجة لتفعيل الصدر العلوي", vid:"https://www.youtube.com/embed/DbFgADa2PL8" },
+      { name:"كيبل فلاي", icon:"〰️", sets:3, reps:"12-15", rest:"60 ث", tip:"ركز على الضغط والعصر في النهاية", vid:"https://www.youtube.com/embed/Iwe6AmxVf7o" },
+      { name:"أوفرهيد شولدر بريس", icon:"⬆️", sets:4, reps:"10-12", rest:"75 ث", tip:"الكور مشدود — ما تثني ظهرك", vid:"https://www.youtube.com/embed/qEwKCR5JCog" },
+      { name:"لاترال رايز", icon:"↔️", sets:4, reps:"15-20", rest:"45 ث", tip:"وزن خفيف — الكتف الجانبي يكره الثقيل", vid:"https://www.youtube.com/embed/3VcKaXpzqRo" }
+    ]
+  },
+  { name:"ظهر + بايسبس", short:"ظهر١", rest:false, color:"#22c55e",
+    exercises:[
+      { name:"ديدليفت", icon:"💪", sets:4, reps:"5-6", rest:"120 ث", tip:"ظهرك مستقيم — الحركة من الأرداف والرجلين", vid:"https://www.youtube.com/embed/op9kVnSso6Q" },
+      { name:"بوليد أب", icon:"🔼", sets:4, reps:"6-10", rest:"90 ث", tip:"استخدم بند المساعدة لو احتجت", vid:"https://www.youtube.com/embed/eGo4IYlbE5g" },
+      { name:"سيتد كيبل رو", icon:"↩️", sets:4, reps:"10-12", rest:"75 ث", tip:"اشحن الكوعين نحو البطن — لا سوينج", vid:"https://www.youtube.com/embed/GZbfZ033f74" },
+      { name:"فيس بول", icon:"🎯", sets:3, reps:"15-20", rest:"45 ث", tip:"ذهبي للكتف الخلفي وصحة المفصل", vid:"https://www.youtube.com/embed/rep-qVOkqgk" },
+      { name:"بارل كيرل دمبل", icon:"💡", sets:4, reps:"10-12", rest:"60 ث", tip:"الكوع ثابت — فقط الساعد يتحرك", vid:"https://www.youtube.com/embed/ykJmrZ5v0Oo" }
+    ]
+  },
+  { name:"أرجل كاملة", short:"أرجل", rest:false, color:"#ef4444",
+    exercises:[
+      { name:"سكوات بار", icon:"🦵", sets:4, reps:"8-10", rest:"120 ث", tip:"ركبتيك تتبع أصابع قدميك — نزل عميق", vid:"https://www.youtube.com/embed/ultWZbUMPL8" },
+      { name:"ليج بريس", icon:"⬇️", sets:4, reps:"12-15", rest:"90 ث", tip:"ما تبلغ ركبتك التمديد الكامل", vid:"https://www.youtube.com/embed/IZxyjW7MPJQ" },
+      { name:"رومانيان ديدليفت", icon:"🔻", sets:4, reps:"10-12", rest:"75 ث", tip:"يحرك البيكفيمورالز — الشد في النهاية", vid:"https://www.youtube.com/embed/2SHsk9AzdjA" },
+      { name:"ليج كيرل ماكينة", icon:"〽️", sets:3, reps:"12-15", rest:"60 ث", tip:"الفخذ ثابت — فقط الركبة تتحرك", vid:"https://www.youtube.com/embed/1Tq3QdYUuHs" },
+      { name:"كاف ريز", icon:"🦶", sets:4, reps:"15-20", rest:"45 ث", tip:"ارفع ببطء — نزل أبطأ — stretch كامل", vid:"https://www.youtube.com/embed/-M4-G8p1fCI" }
+    ]
+  },
+  { name:"راحة + تمدد", short:"راحة", rest:true, color:"#555" },
+  { name:"صدر + ترايسبس", short:"صدر٢", rest:false, color:"#3b82f6",
+    exercises:[
+      { name:"ديكلاين بنش بريس", icon:"📉", sets:4, reps:"8-10", rest:"90 ث", tip:"يفعّل الصدر السفلي — زاوية نزول 15-30 درجة", vid:"https://www.youtube.com/embed/LfyQTpS5QeE" },
+      { name:"كيبل كروسأوفر", icon:"✖️", sets:4, reps:"12-15", rest:"60 ث", tip:"يديك يتقاطعان — تحسس العضلة", vid:"https://www.youtube.com/embed/taI4XduLpTk" },
+      { name:"ترايسبس بوشداون", icon:"⬇️", sets:4, reps:"12-15", rest:"60 ث", tip:"الكوعين ثابتان — فقط الساعد ينزل", vid:"https://www.youtube.com/embed/2-LAMcpzODU" },
+      { name:"سكول كراشر", icon:"💀", sets:3, reps:"10-12", rest:"75 ث", tip:"انزل الوزن لجانبك — مو لوجهك", vid:"https://www.youtube.com/embed/d_KZxkY_0cM" },
+      { name:"ترايسبس ديبس", icon:"🤸", sets:3, reps:"10-12", rest:"75 ث", tip:"جسمك مستقيم لتركيز الترايسبس", vid:"https://www.youtube.com/embed/6kALZikXxLc" }
+    ]
+  },
+  { name:"ظهر + كتف خلفي", short:"ظهر٢", rest:false, color:"#22c55e",
+    exercises:[
+      { name:"لات بولداون واسع", icon:"📏", sets:4, reps:"10-12", rest:"75 ث", tip:"اشحب للصدر — تحكم بالعودة", vid:"https://www.youtube.com/embed/CAwf7n6Luuc" },
+      { name:"بنت أوفر رو", icon:"🔄", sets:4, reps:"8-10", rest:"90 ث", tip:"ظهرك 45 درجة — الكوع فوق الظهر", vid:"https://www.youtube.com/embed/vT2GjY_Umpw" },
+      { name:"ون آرم دمبل رو", icon:"1️⃣", sets:4, reps:"10-12", rest:"60 ث", tip:"استخدم الكنبة للدعم — اشحب الكوع للسماء", vid:"https://www.youtube.com/embed/pYcpY20QaE8" },
+      { name:"ريفرس فلاي", icon:"🦅", sets:4, reps:"15-20", rest:"45 ث", tip:"وزن خفيف جداً — حركة واسعة", vid:"https://www.youtube.com/embed/p-1FkEDiJlY" }
+    ]
+  },
+  { name:"راحة تامة", short:"راحة", rest:true, color:"#555" }
+];
+
+const nutPlans = [
+  { label:"يوم تمرين", meals:[
+    { time:"7:00 ص", icon:"🌅", name:"فطور", cal:650, foods:[
+      {n:"شوفان بالحليب",q:"100g",p:14,c:68,f:8,cal:400},
+      {n:"بيض مسلوق",q:"3 حبات",p:18,c:2,f:12,cal:210},
+      {n:"موزة",q:"1 حبة",p:1,c:27,f:0,cal:105}
+    ], tip:"شوفان + بيض = طاقة بطيئة وبروتين سريع" },
+    { time:"10:30 ص", icon:"🍌", name:"سناك قبل التمرين", cal:320, foods:[
+      {n:"توست أسمر",q:"2 شريحة",p:7,c:30,f:3,cal:175},
+      {n:"زبدة فول سوداني",q:"30g",p:8,c:6,f:12,cal:160}
+    ], tip:"اكله قبل التمرين بساعة — طاقة للسيتات" },
+    { time:"بعد التمرين", icon:"💪", name:"Post-Workout — ذهبي", cal:480, foods:[
+      {n:"ويبروتين شيك",q:"1 سكوبة",p:25,c:5,f:3,cal:145},
+      {n:"أرز مسلوق",q:"150g",p:4,c:42,f:1,cal:190},
+      {n:"صدر دجاج مشوي",q:"120g",p:28,c:0,f:3,cal:145}
+    ], tip:"أهم وجبة — خلال 30-60 دقيقة من التمرين" },
+    { time:"2:00 م", icon:"🍽️", name:"غداء — الأكبر", cal:720, foods:[
+      {n:"أرز بسمتي",q:"200g",p:5,c:56,f:1,cal:250},
+      {n:"صدر دجاج",q:"200g",p:46,c:0,f:5,cal:240},
+      {n:"خضار مشوية",q:"150g",p:3,c:15,f:5,cal:115},
+      {n:"زيت زيتون",q:"ملعقة",p:0,c:0,f:14,cal:120}
+    ], tip:"وزن الأرز والدجاج بعد الطبخ — أدق" },
+    { time:"5:30 م", icon:"🧀", name:"سناك العصر", cal:310, foods:[
+      {n:"جبن قريش",q:"200g",p:24,c:6,f:5,cal:160},
+      {n:"تمر",q:"4 حبات",p:1,c:36,f:0,cal:140}
+    ], tip:"الكازين في الجبن يتهضم ببطء ويغذي العضل" },
+    { time:"8:00 م", icon:"🥩", name:"عشاء", cal:670, foods:[
+      {n:"سمك سلمون / تونة",q:"180g",p:36,c:0,f:14,cal:270},
+      {n:"بطاطا حلوة",q:"200g",p:3,c:48,f:0,cal:200},
+      {n:"خبز شعير",q:"2 قرصة",p:8,c:32,f:3,cal:190}
+    ], tip:"دهون السمك تساعد على إفراز التستوستيرون" }
+  ]},
+  { label:"يوم راحة", meals:[
+    { time:"8:00 ص", icon:"🌅", name:"فطور", cal:560, foods:[
+      {n:"بيض مخفوق",q:"3 بيضات",p:18,c:2,f:16,cal:240},
+      {n:"خبز أسمر",q:"2 شريحة",p:7,c:30,f:3,cal:175},
+      {n:"أفوكادو",q:"نصف",p:1,c:6,f:11,cal:120}
+    ], tip:"بروتين نفس الكمية حتى أيام الراحة" },
+    { time:"12:00 م", icon:"🍽️", name:"غداء", cal:680, foods:[
+      {n:"مجدرة (أرز+عدس)",q:"300g",p:18,c:72,f:4,cal:400},
+      {n:"لحم مفروم",q:"150g",p:30,c:0,f:10,cal:220},
+      {n:"سلطة خضراء",q:"كبيرة",p:2,c:8,f:4,cal:75}
+    ], tip:"العدس + الأرز = بروتين كامل نباتي" },
+    { time:"3:30 م", icon:"🍎", name:"سناك", cal:240, foods:[
+      {n:"تفاح",q:"1 حبة",p:0,c:25,f:0,cal:95},
+      {n:"مكسرات مشكلة",q:"30g",p:5,c:6,f:14,cal:170}
+    ], tip:"المكسرات دهون صحية مهمة لأيام الراحة" },
+    { time:"7:30 م", icon:"🥩", name:"عشاء", cal:620, foods:[
+      {n:"صدر دجاج",q:"200g",p:46,c:0,f:5,cal:240},
+      {n:"أرز بسمتي",q:"150g",p:4,c:42,f:1,cal:190},
+      {n:"يوغرت يوناني",q:"150g",p:15,c:9,f:0,cal:100},
+      {n:"خيار وطماطم",q:"-",p:1,c:8,f:0,cal:45}
+    ], tip:"يوم الراحة أهم من التمرين — العضل ينمو هنا" },
+    { time:"10:00 م", icon:"🌙", name:"قبل النوم", cal:190, foods:[
+      {n:"جبن قريش / حليب",q:"200g",p:20,c:8,f:4,cal:155},
+      {n:"عسل",q:"ملعقة",p:0,c:8,f:0,cal:30}
+    ], tip:"الكازين يغذي عضلاتك 7-8 ساعات وأنت نايم" }
+  ]}
+];
+
+let currentDay = 0;
+let currentNutPlan = 0;
+let completedDays = new Set(JSON.parse(localStorage.getItem('completedDays')||'[]'));
+let currentWeight = parseFloat(localStorage.getItem('weight')||'60');
+let weightHistory = JSON.parse(localStorage.getItem('weightHistory')||'[]');
+
+// ---- GYM ----
+function renderDayPills() {
+  document.getElementById('dayPills').innerHTML = days.map((d,i)=>
+    `<button class="day-pill ${i===currentDay?'active':''} ${d.rest?'rest':''}" onclick="selectDay(${i})">${d.short}</button>`
+  ).join('');
+}
+
+function renderGym() {
+  const d = days[currentDay];
+  const c = document.getElementById('gymContent');
+  if(d.rest) {
+    c.innerHTML = `<div class="rest-card"><div class="rest-emoji">😴</div><h3>يوم راحة مقدّس</h3><p>العضلات تنمو في الراحة مو في التمرين<br><br>✅ نوم 7-9 ساعات<br>✅ بروتين 150g+<br>✅ مش خفيف أو سباحة</p></div>`;
+    return;
+  }
+  c.innerHTML = d.exercises.map((ex,i)=>`
+    <div class="ex-card">
+      <div class="ex-header" onclick="toggleEx(${i})">
+        <div class="ex-icon">${ex.icon}</div>
+        <div class="ex-info">
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-meta">${ex.sets} سيتات × ${ex.reps} · ${ex.rest}</div>
+        </div>
+        <div class="ex-right">
+          <span class="arr" id="arr${i}">▾</span>
+        </div>
+      </div>
+      <div class="ex-body" id="exb${i}">
+        <div class="vid-embed" id="vidContainer${i}">
+          <div class="vid-placeholder" onclick="loadVid(${i},'${ex.vid}')">
+            <div class="vid-play-btn">▶</div>
+            <div class="vid-placeholder-text">اضغط لمشاهدة الفيديو التعليمي</div>
+          </div>
+        </div>
+        <div class="sets-grid">
+          ${Array.from({length:ex.sets},(_,s)=>`
+            <div class="set-box">
+              <div class="set-num">سيت ${s+1}</div>
+              <div class="set-reps">${ex.reps}</div>
+              <div class="set-rest">${ex.rest}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="tip-box">💡 ${ex.tip}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadVid(i, url) {
+  const container = document.getElementById('vidContainer'+i);
+  container.innerHTML = `<iframe src="${url}?autoplay=1&rel=0" allowfullscreen allow="autoplay"></iframe>`;
+}
+
+function toggleEx(i) {
+  document.getElementById('exb'+i).classList.toggle('open');
+  document.getElementById('arr'+i).classList.toggle('open');
+}
+
+function selectDay(i) {
+  currentDay = i;
+  renderDayPills();
+  renderGym();
+  renderWeekRow();
+}
+
+function logWorkout() {
+  if(days[currentDay].rest) { alert('يوم راحة — استرح 😴'); return; }
+  completedDays.add(currentDay);
+  localStorage.setItem('completedDays', JSON.stringify([...completedDays]));
+  renderWeekRow();
+  updateStatDays();
+  const btn = document.getElementById('logBtn');
+  btn.textContent = '✅ تم التسجيل!';
+  btn.classList.add('done');
+  setTimeout(()=>{ btn.textContent='✓ سجّل تمرين اليوم'; btn.classList.remove('done'); }, 2500);
+}
+
+// ---- NUTRITION ----
+function selectNutPlan(idx, btn) {
+  currentNutPlan = idx;
+  document.querySelectorAll('.pt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMeals();
+}
+
+function renderMeals() {
+  const plan = nutPlans[currentNutPlan];
+  const totCal = plan.meals.reduce((a,m)=>a+m.cal,0);
+  const totP = plan.meals.reduce((a,m)=>a+m.foods.reduce((b,f)=>b+f.p,0),0);
+  const totC = plan.meals.reduce((a,m)=>a+m.foods.reduce((b,f)=>b+f.c,0),0);
+  const totF = plan.meals.reduce((a,m)=>a+m.foods.reduce((b,f)=>b+f.f,0),0);
+  document.getElementById('nCal').textContent = totCal;
+  document.getElementById('nPro').textContent = totP;
+  document.getElementById('nCarb').textContent = totC;
+  document.getElementById('nFat').textContent = totF;
+
+  document.getElementById('mealsContainer').innerHTML = plan.meals.map((m,i)=>`
+    <div class="meal-card">
+      <div class="meal-header" onclick="toggleMeal(${i})">
+        <span class="meal-time">${m.time}</span>
+        <div class="meal-icon">${m.icon}</div>
+        <span class="meal-name">${m.name}</span>
+        <span class="meal-cals">${m.cal} kcal</span>
+        <span class="arr" id="marr${i}">▾</span>
+      </div>
+      <div class="meal-body" id="mb${i}">
+        ${m.foods.map(f=>`
+          <div class="food-row">
+            <div><div class="food-name">${f.n}</div><div class="food-q">${f.q}</div></div>
+            <div class="food-right"><div class="food-cal">${f.cal} kcal</div><div class="food-macro">P:${f.p} C:${f.c} F:${f.f}</div></div>
+          </div>
+        `).join('')}
+        <div class="macro-pills">
+          <span class="mpill mp-p">🥩 ${m.foods.reduce((a,f)=>a+f.p,0)}g</span>
+          <span class="mpill mp-c">🍚 ${m.foods.reduce((a,f)=>a+f.c,0)}g</span>
+          <span class="mpill mp-f">🫒 ${m.foods.reduce((a,f)=>a+f.f,0)}g</span>
+          <span class="mpill mp-cal">🔥 ${m.cal}</span>
+        </div>
+        <div class="meal-tip">💡 ${m.tip}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleMeal(i) {
+  document.getElementById('mb'+i).classList.toggle('open');
+  document.getElementById('marr'+i).classList.toggle('open');
+}
+
+// ---- STATS ----
+function renderStats() {
+  document.getElementById('stWeight').textContent = currentWeight;
+  document.getElementById('hdrWeight').textContent = currentWeight;
+  document.getElementById('stDays').textContent = completedDays.size;
+  renderMuscleChart();
+  renderWeekRow();
+}
+
+function renderMuscleChart() {
+  const muscles = [
+    {name:"صدر",pct:72,color:"#3b82f6"},
+    {name:"ظهر",pct:85,color:"#22c55e"},
+    {name:"أرجل",pct:60,color:"#ef4444"},
+    {name:"أكتاف",pct:78,color:"#f59e0b"},
+    {name:"بايسبس",pct:65,color:"#a78bfa"},
+    {name:"ترايسبس",pct:55,color:"#38bdf8"},
+  ];
+  document.getElementById('muscleChart').innerHTML = muscles.map(m=>`
+    <div class="bar-col">
+      <div class="bar" style="height:${m.pct*0.8}px;background:${m.color}"></div>
+      <div class="bar-label">${m.name}</div>
+    </div>
+  `).join('');
+}
+
+function renderWeekRow() {
+  const labels=['أح','اث','ث','أر','خ','ج','س'];
+  document.getElementById('weekRow').innerHTML = labels.map((l,i)=>{
+    let cls='wd';
+    if(completedDays.has(i)) cls+=' done';
+    else if(i===currentDay) cls+=' today';
+    return `<div class="${cls}" onclick="selectDay(${i})" title="${days[i].name}">${l}</div>`;
+  }).join('');
+}
+
+function updateStatDays() {
+  document.getElementById('stDays').textContent = completedDays.size;
+}
+
+function saveWeight() {
+  const val = parseFloat(document.getElementById('wInput').value);
+  if(!val||isNaN(val)) return;
+  currentWeight = val;
+  localStorage.setItem('weight', val);
+  weightHistory.push({date:new Date().toLocaleDateString('ar'),w:val});
+  localStorage.setItem('weightHistory', JSON.stringify(weightHistory));
+  document.getElementById('stWeight').textContent = val;
+  document.getElementById('hdrWeight').textContent = val;
+  alert('✅ تم حفظ الوزن: '+val+' كغ');
+}
+
+function showWeightInput() {
+  showPage('stats', document.querySelectorAll('.nav-tab')[2]);
+}
+
+// ---- PAGES ----
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(name==='stats') renderStats();
+}
+
+// INIT
+renderDayPills();
+renderGym();
+renderMeals();
+renderWeekRow();
+</script>
+</body>
+</html>
